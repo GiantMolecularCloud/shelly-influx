@@ -18,11 +18,11 @@ class Shelly:
         self.logger = logging.getLogger(self.name)
         self.influx_data: list[dict] | None = None
 
-        # For Shelly Plus devices, use the PLUGS_UI
+        # For Gen3 devices, use the RPC endpoint with digest authentication
         self.uri: str
         self.auth: HTTPDigestAuth | tuple[str, str]
-        if "Plus" in self.type:
-            self.uri = f"http://{config.ip}/rpc/Switch.GetStatus?id=0"
+        if "Gen3" in self.type:
+            self.uri = f"http://{config.ip}/rpc/Shelly.GetStatus"
             self.auth = HTTPDigestAuth(config.user, config.passwd)
         else:
             self.uri = f"http://{config.ip}/status"
