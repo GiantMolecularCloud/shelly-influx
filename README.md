@@ -4,7 +4,9 @@
 
 An application to periodically read statistics from Shelly devices and pipe them to InfluxDB.
 For old devices (Gen 1), all statistics available through the `/status` endpoint are forwarded to Influxdb.
-Newer devices (Plus devices) are queried through PLUGS_UI at the `/rpc/Switch.GetStatus` endpoint.
+Plus devices (Gen 2) are queried through the RPC endpoint `/rpc/Switch.GetStatus?id=0` (first switch channel only).
+Pro, Gen 3 and Gen 4 devices are queried through the RPC endpoint `/rpc/Shelly.GetStatus`, which returns the complete device status.
+Nested values are flattened into fields such as `switch0_apower` or `switch1_aenergy_total`.
 
 Supported (tested) Shelly devices:
 
@@ -12,6 +14,7 @@ Supported (tested) Shelly devices:
 -   Shelly 1PM
 -   Shelly Plug S
 -   Shelly Plus Plug S
+-   Shelly 2PM Gen3
 
 Other devices should work as well because this script just takes all available data and reformats them in a way that InfluxDB accepts.
 
@@ -70,4 +73,6 @@ This must be list of devices. If you only configure a single device, it is just 
 | passwd | no default | Password to access the Shelly's web interface.                                   |
 
 > **Note:**
-> Make sure new devices contain "Plus" in their type field. Note that the default user name for Plus devices is "admin" rather than "shelly".
+> The `type` field determines how a device is queried:
+> types containing "Plus" use `/rpc/Switch.GetStatus?id=0`, types containing "Pro", "Gen3" or "Gen4" use `/rpc/Shelly.GetStatus`, all other types use the Gen 1 `/status` endpoint.
+> Note that the user name for Plus, Pro, Gen3 and Gen4 devices is "admin" rather than "shelly".

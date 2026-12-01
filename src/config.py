@@ -1,6 +1,6 @@
 import logging
 from pathlib import Path
-from typing import List, Self
+from typing import List, Literal, Self
 
 import yaml
 from pydantic import BaseModel, StrictInt, StrictStr, field_validator, model_validator
@@ -27,6 +27,12 @@ class InfluxConfig(BaseModel):
         return self
 
 
+ShellyApi = Literal["gen1", "plus_switch", "rpc"]
+
+# Type markers of devices that use the RPC API (Gen2 and newer).
+RPC_TYPE_MARKERS = ("Plus", "Pro", "Gen3", "Gen4")
+
+
 class ShellyConfig(BaseModel):
     name: StrictStr
     type: StrictStr
@@ -34,10 +40,27 @@ class ShellyConfig(BaseModel):
     user: StrictStr = "shelly"
     passwd: StrictStr
 
+    @property
+    def api(self) -> ShellyApi:
+        """
+        API flavour used to query the device.
+
+        - "gen1": Gen1 devices (/status endpoint).
+        - "plus_switch": Plus (Gen2) devices (/rpc/Switch.GetStatus?id=0 first switch channel only).
+        - "rpc": Pro, Gen3 and Gen4 devices (/rpc/Shelly.GetStatus complete device status).
+
+        :return: The API flavour.
+        """
+        if "Plus" in self.type:
+            return "plus_switch"
+        if any(marker in self.type for marker in RPC_TYPE_MARKERS):
+            return "rpc"
+        return "gen1"
+
     @model_validator(mode="after")
-    def check_plus_device_user(self) -> Self:
-        if "Plus" in self.type and self.user != "admin":
-            logger.warning(f'Device "{self.name}" is a Plus device but user is not "admin".')
+    def check_rpc_device_user(self) -> Self:
+        if self.api != "gen1" and self.user != "admin":
+            logger.warning(f'Device "{self.name}" uses the RPC API (Gen2 or newer) but user is not "admin".')
         return self
 
 

@@ -11,10 +11,12 @@ debug: false
 # Shelly devices to poll data from
 devices:
     - name: "Shelly 3EM"
+      type: "3EM"
       ip: 192.168.178.11
       user: "shelly"
       passwd: "password_1"
     - name: "living room"
+      type: "1PM"
       ip: 192.168.178.12
       user: "shelly"
       passwd: "password_2"
@@ -28,3 +30,8 @@ devices:
       ip: 192.168.178.14
       user: "admin"
       passwd: "password_4"
+    - name: "kitchen"
+      type: "2PM Gen3"
+      ip: 192.168.178.15
+      user: "admin"
+      passwd: "password_5"
